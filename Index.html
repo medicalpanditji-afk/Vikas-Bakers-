@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vikas Bakers Billing</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7a3b12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vikas Bakers">
+<style>
+:root{--bg:#fff8f0;--card:#fff;--ink:#2b1a0e;--mut:#8a7360;--brand:#7a3b12;--acc:#f0a030;--line:#ecdcc8;--ok:#1f7a3d}
+@media (prefers-color-scheme:dark){:root{--bg:#1c130c;--card:#2a1d12;--ink:#f6e9d8;--mut:#b9a48c;--brand:#e0a060;--acc:#f0a030;--line:#43301f;--ok:#4cc27a}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding:env(safe-area-inset-top,0) 0 calc(96px + env(safe-area-inset-bottom,0))}
+header{background:#7a3b12;color:#fff;padding:14px 16px;position:sticky;top:0;z-index:5;padding-top:calc(14px + env(safe-area-inset-top,0px))}
+header h1{margin:0;font-size:19px}header p{margin:2px 0 0;font-size:12px;opacity:.85}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:12px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:left;color:var(--ink);font:inherit;position:relative}
+.item:active{transform:scale(.97)}
+.item b{display:block;font-size:15px}.item span{color:var(--mut);font-size:13px}
+.badge{position:absolute;top:8px;right:8px;background:var(--acc);color:#2b1a0e;border-radius:99px;font-size:12px;font-weight:700;min-width:22px;text-align:center;padding:2px 6px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--brand);color:#fff;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;align-items:center;z-index:6}
+.bar button{background:#fff;color:#7a3b12;border:0;border-radius:10px;padding:10px 16px;font-weight:700;font-size:15px}
+.bar .t{font-size:13px;opacity:.9}.bar .a{font-size:20px;font-weight:800}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:10;align-items:flex-end}
+.sheet.on{display:flex}
+.panel{background:var(--bg);width:100%;max-height:88%;overflow:auto;border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px))}
+.row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.row .n{flex:1;font-size:14px}
+.row input{width:64px;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:14px;text-align:right}
+.q{display:flex;align-items:center;gap:6px}
+.q button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px}
+.row .s{width:62px;text-align:right;font-weight:700;font-size:14px}
+.tot{display:flex;justify-content:space-between;font-size:20px;font-weight:800;padding:12px 0}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btns button{flex:1;min-width:120px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15px;font-weight:600}
+.btns .p{background:var(--ok);color:#fff;border-color:var(--ok)}
+.cust{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:15px;margin-bottom:6px}
+h2{margin:0 0 6px;font-size:17px}
+.hint{font-size:12px;color:var(--mut);margin:6px 0}
+.hist div{padding:6px 0;border-bottom:1px solid var(--line);font-size:13px;display:flex;justify-content:space-between}
+.tabs{display:flex;gap:8px;padding:10px 12px 0}
+.tabs button{flex:1;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px}
+</style>
+</head>
+<body>
+<header><h1>Vikas Bakers</h1><p>Tap item to add &bull; tap Bill to finish</p></header>
+<div class="tabs"><button id="tPrice">Edit prices</button><button id="tHist">Today's sales</button></div>
+<div class="grid" id="grid"></div>
+
+<div class="bar"><div><div class="t" id="cnt">0 items</div><div class="a" id="tot">₹0</div></div><button id="billBtn">Bill →</button></div>
+
+<div class="sheet" id="billSheet"><div class="panel">
+<h2>Bill</h2>
+<input class="cust" id="cust" placeholder="Customer name / phone (optional)">
+<div id="rows"></div>
+<div class="tot"><span>Total</span><span id="gt">₹0</span></div>
+<div class="btns">
+<button class="p" id="save">Save &amp; share on WhatsApp</button>
+<button id="saveOnly">Save only</button>
+<button id="clear">Clear</button>
+<button id="close">Back</button>
+</div></div></div>
+
+<div class="sheet" id="priceSheet"><div class="panel">
+<h2>Item prices (₹)</h2>
+<p class="hint">Change the default price of any item. Items showing 0 need a price.</p>
+<div id="plist"></div>
+<div class="btns" style="margin-top:10px"><button id="addNew">+ New item</button><button class="p" id="pDone">Done</button></div>
+</div></div>
+
+<div class="sheet" id="histSheet"><div class="panel">
+<h2>Today's sales</h2>
+<div class="tot"><span id="hcount">0 bills</span><span id="htotal">₹0</span></div>
+<div class="hist" id="hlist"></div>
+<div class="btns" style="margin-top:10px"><button id="hClear">Clear today</button><button class="p" id="hDone">Close</button></div>
+</div></div>
+
+<script>
+const DEFAULTS=[
+["Cake / Egg pav",150],["Pastry",0],["Chocolate",10],["Ice cream",10],
+["Paneer 200 g",150],["Bread",10],["Safal matar",0],["Milk (standard)",36],
+["Milk (non-standard)",31],["Dahi",35],["Meethi dahi",15],["Chach",10],["Toast",0]
+];
+const store={
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+let items=store.get("vb_items",DEFAULTS.map(([n,p])=>({n,p})));
+let cart={}; // index -> {q,p}
+const $=id=>document.getElementById(id);
+const rs=n=>"₹"+(Math.round(n*100)/100);
+
+function drawGrid(){
+  $("grid").innerHTML=items.map((it,i)=>`<button class="item" data-i="${i}"><b>${esc(it.n)}</b><span>${it.p?rs(it.p):"set price"}</span>${cart[i]?`<div class="badge">${cart[i].q}</div>`:""}</button>`).join("");
+  let c=0,t=0;for(const k in cart){c+=cart[k].q;t+=cart[k].q*cart[k].p}
+  $("cnt").textContent=c+(c==1?" item":" items");$("tot").textContent=rs(t);
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+$("grid").onclick=e=>{
+  const b=e.target.closest(".item");if(!b)return;const i=+b.dataset.i;
+  if(!cart[i])cart[i]={q:0,p:items[i].p};
+  cart[i].q++;drawGrid();
+};
+function drawBill(){
+  const ks=Object.keys(cart);
+  $("rows").innerHTML=ks.length?ks.map(k=>`<div class="row"><div class="n">${esc(items[k].n)}</div><input type="number" inputmode="decimal" value="${cart[k].p}" data-p="${k}"><div class="q"><button data-m="${k}">−</button><span>${cart[k].q}</span><button data-a="${k}">+</button></div><div class="s">${rs(cart[k].q*cart[k].p)}</div></div>`).join(""):'<p class="hint">No items yet.</p>';
+  let t=0;ks.forEach(k=>t+=cart[k].q*cart[k].p);$("gt").textContent=rs(t);
+}
+$("rows").onclick=e=>{
+  const m=e.target.dataset.m,a=e.target.dataset.a;
+  if(m!==undefined){cart[m].q--;if(cart[m].q<=0)delete cart[m]}
+  if(a!==undefined){cart[a].q++}
+  drawBill();drawGrid();
+};
+$("rows").oninput=e=>{
+  const k=e.target.dataset.p;if(k===undefined)return;
+  cart[k].p=parseFloat(e.target.value)||0;
+  let t=0;Object.keys(cart).forEach(j=>t+=cart[j].q*cart[j].p);$("gt").textContent=rs(t);
+  const row=e.target.closest(".row");row.querySelector(".s").textContent=rs(cart[k].q*cart[k].p);drawGrid();
+};
+const open=id=>$(id).classList.add("on"),shut=id=>$(id).classList.remove("on");
+$("billBtn").onclick=()=>{drawBill();open("billSheet")};
+$("close").onclick=()=>shut("billSheet");
+$("clear").onclick=()=>{cart={};drawGrid();drawBill()};
+
+function billText(){
+  const d=new Date();let t=0;
+  const lines=Object.keys(cart).map(k=>{const s=cart[k].q*cart[k].p;t+=s;return `${items[k].n} x${cart[k].q} @ ${rs(cart[k].p)} = ${rs(s)}`});
+  const c=$("cust").value.trim();
+  return `*Vikas Bakers*\n${d.toLocaleDateString("en-IN")} ${d.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"})}\n${c?"Customer: "+c+"\n":""}----------------\n${lines.join("\n")}\n----------------\n*Total: ${rs(t)}*\nThank you! Visit again.`;
+}
+function saveBill(){
+  if(!Object.keys(cart).length)return false;
+  let t=0;Object.keys(cart).forEach(k=>t+=cart[k].q*cart[k].p);
+  const h=store.get("vb_hist",[]);h.push({t:Date.now(),total:t,c:$("cust").value.trim()});store.set("vb_hist",h);
+  return true;
+}
+$("save").onclick=()=>{
+  if(!Object.keys(cart).length)return;
+  const txt=billText();
+  const c=$("cust").value.replace(/\D/g,"");
+  const num=c.length>=10?(c.length==10?"91"+c:c):"";
+  saveBill();
+  window.open("https://wa.me/"+num+"?text="+encodeURIComponent(txt),"_blank");
+  cart={};$("cust").value="";shut("billSheet");drawGrid();
+};
+$("saveOnly").onclick=()=>{if(saveBill()){cart={};$("cust").value="";shut("billSheet");drawGrid()}};
+
+function drawPrices(){
+  $("plist").innerHTML=items.map((it,i)=>`<div class="row"><input style="flex:1;width:auto;text-align:left" value="${esc(it.n)}" data-n="${i}"><input type="number" inputmode="decimal" value="${it.p}" data-pp="${i}"><button data-del="${i}" style="border:0;background:none;color:var(--mut);font-size:18px">✕</button></div>`).join("");
+}
+$("tPrice").onclick=()=>{drawPrices();open("priceSheet")};
+$("plist").oninput=e=>{
+  const d=e.target.dataset;
+  if(d.n!==undefined)items[d.n].n=e.target.value;
+  if(d.pp!==undefined)items[d.pp].p=parseFloat(e.target.value)||0;
+};
+$("plist").onclick=e=>{const d=e.target.dataset.del;if(d!==undefined&&confirm("Remove this item?")){items.splice(+d,1);cart={};drawPrices()}};
+$("addNew").onclick=()=>{items.push({n:"New item",p:0});drawPrices()};
+$("pDone").onclick=()=>{store.set("vb_items",items);shut("priceSheet");drawGrid()};
+
+function sameDay(a,b){return new Date(a).toDateString()===new Date(b).toDateString()}
+$("tHist").onclick=()=>{
+  const h=store.get("vb_hist",[]).filter(x=>sameDay(x.t,Date.now()));
+  let t=0;h.forEach(x=>t+=x.total);
+  $("hcount").textContent=h.length+(h.length==1?" bill":" bills");$("htotal").textContent=rs(t);
+  $("hlist").innerHTML=h.slice().reverse().map(x=>`<div><span>${new Date(x.t).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"})} ${esc(x.c)}</span><b>${rs(x.total)}</b></div>`).join("");
+  open("histSheet");
+};
+$("hDone").onclick=()=>shut("histSheet");
+$("hClear").onclick=()=>{if(confirm("Clear today's sales record?")){store.set("vb_hist",store.get("vb_hist",[]).filter(x=>!sameDay(x.t,Date.now())));shut("histSheet")}};
+drawGrid();
+</script>
+</body>
+</html>
